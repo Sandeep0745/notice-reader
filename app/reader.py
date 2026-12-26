@@ -13,6 +13,8 @@ REPO, REV = "bharatgenai/Patram1.5-7B", "02bef1fe7f87ee19288aacca852a7314567e3d9
 PROMPT = "Convert this page to plain HTML. Use only h1, h2, p, ol, ul, li, table, tr, th and td. No CSS, no attributes except rowspan and colspan, no images. Copy all text exactly as printed."
 BAN = ("<div", "<span", "<style", "<html", "<head", "<!DOCTYPE", "<img", "<section", "<header", "<footer")          # layout tags: Patram may not write them, because they cost half the time and it can get lost in them
 PART = "Read only the block of text that contains the words {}. Copy that whole block exactly as printed. If there is no such block, reply: Not on this page. Plain text only."
+POINT = ('Read this notice. Reply with this JSON only: {"for": "", "main_sentence": "", "to_do": ""}. "for": the printed words that name the people the notice is for. "main_sentence": the one printed sentence that tells the main news or decision. '
+         '"to_do": the one printed sentence that tells the readers what they must do. Copy exactly as printed, never in your own words. Leave a field empty when the notice does not say it.')          # only "to_do" is used, as a pointer to the printed sentence. Asked for it alone, Patram gave up far too often (phase13/RESULTS.md)
 DPI, MAX_PAGES, MAX_BYTES, MAX_TOKENS = 200, 20, 20 * 1024 * 1024, 3000
 class BadFile(ValueError): "Shown to the user as it is, so the text must say what to do next."
 
@@ -180,6 +182,11 @@ class Patram:
         new = o[:, x["input_ids"].shape[1]:]; return p.post_process_image_text_to_text(new)[0], int(new.shape[1]) >= limit
     def read(self, im, careful=False): return self._run(im, PROMPT, MAX_TOKENS, ban=not careful)
     def part(self, im, near): return self._run(im, PART.format(" and ".join(f'"{w}"' for w in near[:3])), 500)[0]          # one box of the page, named by words seen in it
+    def point(self, im):
+        """The sentence that says what the reader has to do, or "". Only a pointer: engine/first.py shows the printed sentence it matches, or nothing."""
+        a = self._run(im, POINT, 400)[0]; m = re.search(r'"to_do"\s*:\s*"((?:[^"\\]|\\.)*)"', a)
+        try: return str(json.loads(f'"{m[1]}"', strict=False)) if m else ""
+        except ValueError: return m[1]
     def ask(self, im, question): return self._run(im, question.strip() + "\nAnswer briefly from this page only. If the page does not say, answer: Not stated on this page.", 200)[0]
 class Saved:
     """Replays readings made earlier by Patram, for pages it has seen. It never invents a reading for a new page."""
@@ -192,6 +199,7 @@ class Saved:
     def second(self, im): r = self.d.get(page_key(im), {}); return r.get("ocr", []), r.get("boxes", []), r.get("extra", [])
     def added(self, im): return self.d.get(page_key(im), {}).get("added", "")
     def crossed(self, im): return self.d.get(page_key(im), {}).get("crossed", [])
+    def point(self, im): return self.d.get(page_key(im), {}).get("todo", "")
     def ask(self, im, question): raise BadFile("Questions need a computer with a GPU.")
 
 # ---------------------------------------------------------------- the whole document
@@ -241,8 +249,13 @@ def read_document(images, model, progress=lambda done, total: None):
                 try: pen = model.crossed(im)
                 except Exception as e: print(f"page {i + 1}, crossed-out words: {type(e).__name__}: {e}", file=sys.stderr)
                 if pen: res = convert(htm, second[0], im=im, boxes=second[1], cut=cut, extra=second[2], added=added, crossed_answers=pen)
+            todo = ""
+            if engine.first.on() and not blank(htm) and hasattr(model, "point"):          # an extra: if it fails, the page itself must not suffer
+                try: todo = model.point(im)
+                except Exception as e: print(f"page {i + 1}, what to do: {type(e).__name__}: {e}", file=sys.stderr)
+                if todo: res = convert(htm, second[0], im=im, boxes=second[1], cut=cut, extra=second[2], added=added, crossed_answers=pen, todo=todo)
             if blank(htm): pages.append({"error": "Patram found no text on this page. It may be blank."})
-            else: pages.append(res); saved[page_key(im)] = {"careful": careful, "html": htm, "cut": cut, "ocr": second[0], "boxes": second[1], "extra": second[2], **({"added": added} if added else {}), **({"crossed": pen} if pen else {})}
+            else: pages.append(res); saved[page_key(im)] = {"careful": careful, "html": htm, "cut": cut, "ocr": second[0], "boxes": second[1], "extra": second[2], **({"added": added} if added else {}), **({"crossed": pen} if pen else {}), **({"todo": todo} if todo else {})}
         except BadFile as e: pages.append({"error": str(e)})
         except Exception as e: print(f"page {i + 1}: {type(e).__name__}: {e}", file=sys.stderr); pages.append({"error": "This page could not be read because of a fault in the program. Try again."})
         times.append(round(time.time() - t, 1))
