@@ -4,22 +4,25 @@
 
 Many Indian education notices are published as pictures of paper. A screen reader finds nothing in them. Plain OCR gives back the words, but not the table or the headings, so a blind student hears a date sheet as a stream of numbers. Notice Reader gives back one web page with real headings, real tables, and a "Reading check" at the top.
 
-**What we measured.** Our latest test, 26 December 2026: 30 new notices from the websites of 17 school boards and universities. Rules, code, answer key and scoring were locked before any result was opened, and the test was scored once.
+**What we measured.** Our latest test, 27 December 2026: 50 new notices from 37 websites of Indian universities, school boards and education bodies. Rules and code were locked before the pages were opened, the answer key and scoring before any result was opened, and the test was scored once.
 
-| | Fully usable notices (of 30) | Facts right (of 328) | Table rows right (of 72) | Titles as headings (of 25) | Seconds a page, mean / median |
+| | Fully usable notices (of 50) | Facts right (of 542) | Table rows right (of 174) | Titles as headings (of 45) | Seconds a page, mean / median |
 |---|---|---|---|---|---|
-| **Notice Reader** | **21** | 322 | 71 | 19 | **97 / 68** |
-| Patram 1.5 alone + one simple rule | **21** | 321 | 71 | 18 | 128 / 119 |
-| Patram 1.5 alone | 5 | 321 | 71 | 0 | 128 / 119 |
-| PaddleOCR, plain text | 3 | 310 | 56 | 0 | about 1.5 |
-| Tesseract | 2 | 279 | 17 | 0 | about 2 |
+| **Notice Reader** | **36** | 524 | 172 | **41** | 115 / 83 |
+| Patram 1.5 alone + one simple rule | **36** | 537 | 172 | 36 | 124 / 119 |
+| Patram 1.5 alone | 8 | 537 | 172 | 4 | 124 / 119 |
+| PaddleOCR, plain text | 1 | 522 | 83 | 0 | about 1.5 |
+| Tesseract | 0 | 482 | 65 | 0 | about 2 |
 
-*Fully usable* means: every fact and table row we check is right, and the title is a heading that a screen-reader user can jump to. The seconds of the two OCR tools are from our Phase 7 test.
+*Fully usable* means: every fact and table row we check is right, and the title is a heading that a screen-reader user can jump to. The seconds of the two OCR tools are from our Phase 7 test. The app was tested with a section that has since been switched off (next list); that changes none of the first five columns and saves about 12 seconds a page.
 
 **What this says, and what it does not.**
-- **Headings make the difference:** 21 usable notices against 5 with Patram's plain output (sign test, p = 0.00003). The reading itself is Patram's, and there we are level.
-- **One simple rule does as well as our code.** It turns each line of Patram's output that starts with "Subject" or holds a word such as "notice" into a heading. We found this ourselves after two earlier tests (38 of 60 against our 37), repaired our headings, and set the rule as the main rival of this test. The result is a tie, 21 against 21 ([details](phase12/RESULTS.md)).
-- **What our code does add:** about a quarter less time a page, a second try when Patram gets stuck (1 of these 30 pages, 2 of the 60 before), and warnings on doubtful values. The warnings are far from perfect: 14 of 26 pages without a scored mistake carry one too.
+- **Headings make the difference:** 36 usable notices against 8 with Patram's plain output (sign test, p < 0.000001). In our last four tests together, as tested each time: 94 of 140 against 22.
+- **One simple rule does as well as our code.** It turns each line of Patram's output that starts with "Subject" or holds a word such as "notice" into a heading. We found this ourselves, made the rule the main rival of our last two tests, and got a tie both times: 21 to 21 and 36 to 36 (together with the two tests before, 94 to 95 of 140).
+- **We tried to pull ahead and did not.** A new section at the top, "Hear this first", read out deadlines, times, fees and what to do. By our calculation it brought answers 6.9 seconds sooner than the rule, which may be chance (p = 0.22), and only 87% of its entries were right. Our rule, fixed beforehand, asked for 95%, so it is switched off ([details](phase13/RESULTS.md)).
+- **What did improve on new notices:** our heading repairs. The engine from before them would have made 30 of the 50 notices usable, today's makes 36, and it marks 41 titles as headings instead of 32 (p = 0.004).
+- **Where we are worse:** our app missed 18 facts, Patram asked plainly 5. To save time we forbid Patram to write layout tags, and then it now and then leaves out a letterhead or a signature.
+- **What else our code adds:** a second try when Patram gets stuck (3 of 140 pages), and warnings on doubtful values. The warnings are far from perfect: 22 of 40 pages without a scored mistake carry one too.
 - **No person has checked the answer key** of this test; it was written from the scans by an AI assistant.
 
 **No blind or low-vision person has tested it yet.** The plan is in [user_test/](user_test/README.md).
@@ -29,7 +32,7 @@ Many Indian education notices are published as pictures of paper. A screen reade
 |---|---|
 | A working product | [Demo page](https://Sandeep0745.github.io/notice-reader/) with saved readings, [Try it without a GPU](#try-it-without-a-gpu), or [notice_reader.ipynb](notice_reader.ipynb) on a free Kaggle GPU for your own document |
 | One script that prints the results | `python evaluate.py` |
-| At least 30 target documents, accuracy per field | 30 in the latest test, 60 in the two before, 30 in Phase 7, 40 in Phase 4: [by kind of fact](#by-kind-of-fact) |
+| At least 30 target documents, accuracy per field | 50 in the latest test, 90 in the three before, 30 in Phase 7, 40 in Phase 4: [by kind of fact](#by-kind-of-fact) |
 | Public benchmark | PubTabNet, 100 tables: [Results](#results) |
 | Pages a minute, response time, cost, memory, quantisation | [Results](#results) |
 | Failures | [Limits](#limits) |
@@ -38,12 +41,12 @@ Many Indian education notices are published as pictures of paper. A screen reade
 ## What Patram 1.5 does here
 | Task | How | How well |
 |---|---|---|
-| Reads the page into simple HTML | Layout tags are forbidden while it writes, which saves time | Level with Patram asked plainly |
+| Reads the page into simple HTML | Layout tags are forbidden while it writes: this saves time, keeps tables as tables, and sometimes costs a letterhead | 524 of 542 facts, against 537 when asked plainly; on public tables see [Results](#results) |
 | Reads a missing piece again | Asked for "the block that contains the word ..." | Won back 5 facts in the Phase 7 test |
-| Reads a page again when it got stuck or skipped lines | All tags allowed, then a smaller picture, then two halves | Patram alone got stuck on 2 of the 30 pages of the latest test; ours read both |
+| Reads a page again when it got stuck or skipped lines | All tags allowed, then a smaller picture, then two halves | Patram alone got stuck on 3 of the 140 pages of our last four tests; ours read all three |
 | Answers questions about the page, or says that the page does not say | The answer is checked against the second readings | Said "Not stated" for 25 of 30 values we had painted over |
 
-**Tried and rejected, each by a rule fixed beforehand:** six fields as JSON (7 of 15 last dates wrong); a list of dates with their purpose at the top (92% and 94% right, 95% needed); reading small enlarged strips again (Patram invented text, once a street address in the USA). Asking for the title (89% right, 95% needed). **Dropped to save time:** asking for words crossed out by pen. Patram named 36 of 46 lines that we drew, but found nothing on 60 real notices and missed the one real case.
+**Tried and rejected, each by a rule fixed beforehand:** six fields as JSON (7 of 15 last dates wrong); a list of dates with their purpose at the top (92% and 94% right, 95% needed); reading small enlarged strips again (Patram invented text, once a street address in the USA). Asking for the title (89% right, 95% needed). A section "Hear this first", for which Patram pointed at the sentence that says what to do (87% of its entries right, 95% needed). **Dropped to save time:** asking for words crossed out by pen. Patram named 36 of 46 lines that we drew, but found nothing on 60 real notices and missed the one real case.
 
 ## Try it without a GPU
 **Quickest look:** the [demo page](https://Sandeep0745.github.io/notice-reader/) shows three real notices read earlier. It does not read new files. The same page is in `docs/index.html`.
@@ -91,11 +94,12 @@ python fetch_pages.py phase4 phase5      # downloads the original public notices
 python phase5/live.py --set new          # 12 pages
 python phase5/live.py --set phase4       # 40 pages
 python fetch_pages.py phase7 && python phase5/live.py --set phase7       # the 30 pages of the Phase 7 test
-python fetch_pages.py phase12 && python phase5/live.py --set phase12     # the 30 pages of the latest test (add --alone for Patram without our code)
-python fetch_pages.py phase9 && python phase5/live.py --set phase9       # the first 30 of the tests before
+python fetch_pages.py phase13 && python phase5/live.py --set phase13     # the 50 pages of the latest test (add --alone for Patram without our code)
+python fetch_pages.py phase12 && python phase5/live.py --set phase12     # the 30 pages of the test before
+python fetch_pages.py phase9 && python phase5/live.py --set phase9       # 30 of the tests before that
 python fetch_pages.py phase9b && python phase5/live.py --set phase9b     # the other 30
 ```
-These use today's app, so they will not give exactly the Phase 4 and 5 numbers; another GPU or library version can also change a few words. The `frozen` folders in `phase4/`, `phase5/`, `phase6/`, `phase7/`, `phase9/` and `phase12/` hold the code and keys as they were before each run, most of them with checksums. In one Phase 7 key and one Phase 9 key some officials' phone numbers and e-mail addresses are hidden, so these two files no longer match their checksums ([why](phase7/RESULTS.md)). `python fetch_pages.py phase7` downloads the notices of the Phase 7 test (it works from our computer; on Kaggle several of the sites do not answer).
+These use today's app, so they will not give exactly the Phase 4 and 5 numbers; another GPU or library version can also change a few words. The `frozen` folders in `phase4/`, `phase5/`, `phase6/`, `phase7/`, `phase9/`, `phase12/` and `phase13/` hold the code and keys as they were before each run, most of them with checksums. In one key each of Phases 7, 9 and 13 some phone numbers and e-mail addresses are hidden, so these files no longer match their checksums ([why](phase7/RESULTS.md)). `python fetch_pages.py phase7` downloads the notices of the Phase 7 test (it works from our computer; on Kaggle several of the sites do not answer).
 
 Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chromium` (on a new Linux machine add `--with-deps`), `python fetch_pages.py`, `python run_tests.py`. If a site does not send one of the scans (on Kaggle, ugc.gov.in did not), the tests still run.
 
@@ -114,8 +118,9 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 | Our own README on a clean machine, five new documents, one Hindi page | [phase6/RESULTS.md](phase6/RESULTS.md) |
 | Phase 7 test on 30 new notices, the fair test of Patram alone, a correction, missing text, and the last repairs | [phase7/RESULTS.md](phase7/RESULTS.md) |
 | The latest version: new warnings, listening time, changed and crossed-out words, JSON fields on 17 new notices, painted-over values, worse pictures, half precision | [phase8/RESULTS.md](phase8/RESULTS.md) |
-| The two tests before, 60 new notices; answers at the top (rejected), crossed-out words in strips, a closer look at doubtful values (rejected) | [phase9/RESULTS.md](phase9/RESULTS.md) |
-| **The latest test, 30 new notices, against the simple rule**; asking Patram for the title (rejected) | [phase12/RESULTS.md](phase12/RESULTS.md) |
+| Two earlier tests, 60 new notices; answers at the top (rejected), crossed-out words in strips, a closer look at doubtful values (rejected) | [phase9/RESULTS.md](phase9/RESULTS.md) |
+| **The latest test, 50 new notices**; "Hear this first" (rejected); what each part adds; a correction of our PubTabNet figure | [phase13/RESULTS.md](phase13/RESULTS.md) |
+| The test before, 30 new notices, against the simple rule; asking Patram for the title (rejected) | [phase12/RESULTS.md](phase12/RESULTS.md) |
 | The simple rule, and the repairs of 26 December | [phase10/RESULTS.md](phase10/RESULTS.md) |
 | How it was built | [phase1](phase1/RESULTS.md), [engine](engine/RESULTS.md), [app](app/RESULTS.md) |
 | How many notices are only pictures | [evidence/](evidence/notice_survey.csv) |
@@ -124,8 +129,9 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 
 | | Our app | Patram alone + the rule | Patram alone |
 |---|---|---|---|
-| **Latest test (30)** | 21 | 21 | 5 |
-| The two tests before (60) | 37 | 38 | 9 |
+| **Latest test (50)** | 36 | 36 | 8 |
+| The test before (30) | 21 | 21 | 5 |
+| The two before that (60) | 37 | 38 | 9 |
 | Phase 7 (30) | 17 | 16 | 3 |
 | Phase 4 (40) | 31 | 31 | 17 |
 
@@ -138,9 +144,9 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 | Patram 1.5 alone | 64 | 13 | 43 | 100 | 141 |
 | PaddleOCR, plain text | 55 | 12 | 45 | 100 | 140 |
 
-**Public benchmark:** on 100 PubTabNet tables an earlier version reached TEDS 0.942, against 0.944 for Patram alone and 0.867 for PP-StructureV3.
+**Public benchmark:** on 100 PubTabNet tables our app reaches TEDS 0.942, Patram 1.5 asked plainly 0.912 and PP-StructureV3 0.867. The lead over Patram is not proven (95% range -0.001 to +0.068). It comes mostly from 3 tables that Patram, asked plainly, did not write as tables; with layout tags forbidden that never happened. Earlier versions of this page gave Patram alone 0.944; that was the first answer inside our app, not Patram asked plainly ([correction](phase13/RESULTS.md)).
 
-**Speed and cost** (one Tesla T4, 4-bit): a mean of 97 s and a median of 68 s a page in the latest test, about 0.6 pages a minute. About $9.40 per 1,000 pages, counting only the GPU at [Google's list price](https://cloud.google.com/products/compute/gpus-pricing) of $0.35 an hour (read on 24 December 2026). Patram used up to 8.6 GB and PaddleOCR up to 5.6 GB.
+**Speed and cost** (one Tesla T4, 4-bit): a mean of 115 s and a median of 83 s a page in the latest test (103 s without the question that has since been dropped), about 0.6 pages a minute. About $10 per 1,000 pages, counting only the GPU at [Google's list price](https://cloud.google.com/products/compute/gpus-pricing) of $0.35 an hour (read on 24 December 2026). Patram used up to 8.6 GB and PaddleOCR up to 5.6 GB.
 
 **What quantisation does** (30 pages seen before, so not a test score):
 
@@ -157,9 +163,9 @@ More numbers, from every test and version: [ALL_RESULTS.md](ALL_RESULTS.md).
 ## Limits
 - **Mistakes can go unnoticed.** In the Phase 7 test, 12 facts were missed on pages that were read and had no fault of ours. A warning named only one of them; a check added later marks two more. Most are a misread letter or a missing line; none is a wrong date or amount. In the 40-page test, 5 of 11 misses had no warning. On the small, blurry PubTabNet pictures it was worse: of 84 number cells with changed digits, 52 had no warning, and none of the 95 with a missing or misplaced number had one. No warning does not mean no mistake. Check important dates with whoever sent the notice.
 - **A changed word is not always noticed.** When we changed single words ourselves ("may" for "must", another weekday), 75% were marked on the final-test pages, but only 4 of 44 Roman numerals ([details](phase8/RESULTS.md)).
-- **Crossed-out words** can be missed. Patram found 36 of 46 lines that we drew by program, but not the one word that was really crossed out in the 60 latest notices. The app no longer asks for them, and an earlier version showed a crossed-out exam centre as valid.
-- **Headings are not always found.** In the latest test 6 of 25 titles were not marked as headings.
-- **Text can still be left out.** When we removed pieces of text ourselves, the app noticed 96% or more of those with 20 words or more, but only 22% of lines with up to 3 words and 14% of single table cells. Those pages had been seen before. In the Phase 7 test the check won back 5 facts, but missed most of a lost table column and part of a letterhead.
+- **Crossed-out words** can be missed. Patram found 36 of 46 lines that we drew by program, but not the one word that was really crossed out in 60 real notices. The app no longer asks for them, and an earlier version showed a crossed-out exam centre as valid.
+- **Headings are not always found.** In the latest test 4 of 45 titles were not marked as headings.
+- **Text can still be left out.** In the latest test 12 facts in the letterheads and signatures of three notices were missing; one of the three pages had no warning. When we removed pieces of text ourselves, the app noticed 96% or more of those with 20 words or more, but only 22% of lines with up to 3 words and 14% of single table cells. Those pages had been seen before. In the Phase 7 test the check won back 5 facts, but missed most of a lost table column and part of a letterhead.
 - **Dense posters are the hardest.** On one conference poster (x02) a tiny change in the picture made Patram read only the headings, and 18 of 27 facts were lost, with a warning. The app now reads such a page again in two halves and got all 27, but it takes almost 7 minutes, and we have seen this repair work on one poster only ([details](phase8/RESULTS.md)).
 - **Some pages are very slow.** One dense fee table takes about 7 minutes, because Patram gets stuck on it before the second try succeeds.
 - English and mixed-English pages. Hindi words are not double-checked. On the one Hindi page we scored, all 11 facts were right, but one ordinary word was misread twice. Handwriting is not read reliably.
