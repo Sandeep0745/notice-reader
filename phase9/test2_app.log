@@ -1,0 +1,40 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798272562.664449     202 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [01:02<02:04, 62.40s/it]Fetching 3 files:  67%|██████▋   | 2/3 [01:02<00:25, 25.83s/it]Fetching 3 files: 100%|██████████| 3/3 [01:02<00:00, 20.88s/it]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:13<00:26, 13.50s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:32<00:16, 16.73s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:53<00:00, 18.66s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:53<00:00, 17.82s/it]
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+/root/.cache/huggingface/modules/transformers_modules/bharatgenai/Patram1_dot_5_hyphen_7B/02bef1fe7f87ee19288aacca852a7314567e3d96/modeling_patram15.py:710: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /root/.cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /pytorch/aten/src/ATen/native/cuda/jit_utils.cpp:1505.)
+  tokens_per_image = image_grids[:, :2].prod(1) + image_grids[:, 2:].prod(1)
+app r01 36.9 
+app r02 88.8 
+app r03 72.7 
+app r04 72.2 
+app r05 101.7 
+app r06 61.0 
+app r07 76.2 
+app r08 82.9 
+app r09 86.4 
+app r10 80.8 
+app r11 153.6 
+app r12 72.1 
+app r13 81.3 
+app r14 165.6 
+app r15 143.4 
+app r16 78.4 
+app r17 146.9 
+app r18 94.1 
+app r19 90.3 
+app r20 62.4 
+app r21 84.6 
+app r22 65.7 
+app r23 48.9 
+app r24 63.9 
+app r25 200.9 
+app r26 71.9 
+app r27 166.6 
+app r28 60.1 
+app r29 76.1 
+app r30 53.9 
+RUN9 DONE app
