@@ -24,4 +24,11 @@ h = reader.read_document([a], Fake())["html"]; assert "holds real text" in h and
 assert "holds real text" not in reader.read_document([s], Fake())["html"]
 c = web.app.test_client(); web.HOLD = len(real) + 10; up = lambda: c.post("/read", data={"file": (io.BytesIO(real), "a.pdf")}, content_type="multipart/form-data")
 assert up().status_code == 303; r = up(); assert r.status_code == 400 and "Too many notices are kept" in r.get_data(as_text=True)
+# a TIFF with many pages is read whole, and see-through parts of a PNG become white paper, not black (repairs of 26 December 2026)
+from PIL import Image as _I
+_b = io.BytesIO(); _p = [_I.new("RGB", (900, 1200), c) for c in ("white", "red", "blue")]; _p[0].save(_b, "TIFF", save_all=True, append_images=_p[1:]); _o = reader.open_pages(_b.getvalue()); assert [x.getpixel((5, 5)) for x in _o] == [(255, 255, 255), (255, 0, 0), (0, 0, 255)]
+_b = io.BytesIO(); _p[0].save(_b, "TIFF", save_all=True, append_images=_p[1:] * 10, compression="tiff_lzw")
+try: reader.open_pages(_b.getvalue()); raise AssertionError("21 pages must be refused")
+except reader.BadFile as e: assert "21 pages" in str(e)
+_x = _I.new("RGBA", (900, 1200), (0, 0, 0, 0)); _x.paste((0, 0, 0, 255), (100, 100, 200, 200)); _b = io.BytesIO(); _x.save(_b, "PNG"); _o = reader.open_pages(_b.getvalue())[0]; assert _o.mode == "RGB" and _o.getpixel((5, 5)) == (255, 255, 255) and _o.getpixel((150, 150)) == (0, 0, 0)
 print("FILE TEXT PASSED")

@@ -43,6 +43,10 @@ def pdf_pages(data):
             out.append(im)
         return out
     finally: doc.close()
+def on_white(im):
+    """RGB. See-through parts become white paper; without this they turn black and hide the print."""
+    if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info: im = im.convert("RGBA"); w = Image.new("RGBA", im.size, "white"); w.alpha_composite(im); im = w
+    return im.convert("RGB")
 def open_pages(data):
     """File bytes -> list of page images, all prepared the same way as in our tests (200 dpi, RGB)."""
     if not data: raise BadFile("This file is empty. Choose another file.")
@@ -53,11 +57,15 @@ def open_pages(data):
         im = Image.open(io.BytesIO(data))
         if im.format not in ("JPEG", "PNG", "WEBP", "TIFF"): raise BadFile("This kind of file is not supported. Choose a PDF, JPG or PNG file.")
         if im.width * im.height > 80_000_000: raise BadFile("This picture is too large. Choose one below 80 megapixels.")
-        im = ImageOps.exif_transpose(im).convert("RGB")
+        n = getattr(im, "n_frames", 1) if im.format == "TIFF" else 1          # a scanner can put many pages in one TIFF
+        if n > MAX_PAGES: raise BadFile(f"This file has {n} pages. The limit is {MAX_PAGES}. Split it and upload the part you need.")
+        out = []
+        for i in range(n): im.seek(i) if n > 1 else None; out.append(on_white(ImageOps.exif_transpose(im)))
     except BadFile: raise
     except Exception as e: raise BadFile("This file could not be opened. Choose a PDF, JPG or PNG file.") from e
-    if min(im.size) < 300: raise BadFile("This picture is too small to read. Scan it again at a higher quality.")
-    im.thumbnail((2400, 2400)); return [im]
+    if any(min(x.size) < 300 for x in out): raise BadFile("This picture is too small to read. Scan it again at a higher quality.")
+    for x in out: x.thumbnail((2400, 2400))
+    return out
 page_key = lambda im: hashlib.sha256(f"{im.size}".encode() + im.tobytes()).hexdigest()[:24]
 
 # ---------------------------------------------------------------- second reading
@@ -183,6 +191,7 @@ class Saved:
         return r["html"], r.get("cut", False)
     def second(self, im): r = self.d.get(page_key(im), {}); return r.get("ocr", []), r.get("boxes", []), r.get("extra", [])
     def added(self, im): return self.d.get(page_key(im), {}).get("added", "")
+    def crossed(self, im): return self.d.get(page_key(im), {}).get("crossed", [])
     def ask(self, im, question): raise BadFile("Questions need a computer with a GPU.")
 
 # ---------------------------------------------------------------- the whole document
@@ -227,8 +236,13 @@ def read_document(images, model, progress=lambda done, total: None):
                 if not isinstance(model, Patram) or not (blank(htm) or lost(cut, res) >= 5): break
                 h3, c3 = again(im, model); r3 = convert(h3, second[0], im=im, boxes=second[1], cut=c3, extra=second[2])
                 if not blank(h3) and (blank(htm) or lost(c3, r3) < lost(cut, res)): htm, cut, res, careful, added = h3, c3, r3, False, ""
+            pen = []
+            if not blank(htm) and hasattr(model, "crossed"):          # only saved readings of Phase 9 have this. Patram is no longer asked: three more requests a page, and nothing found on 60 real notices (phase10/RESULTS.md)
+                try: pen = model.crossed(im)
+                except Exception as e: print(f"page {i + 1}, crossed-out words: {type(e).__name__}: {e}", file=sys.stderr)
+                if pen: res = convert(htm, second[0], im=im, boxes=second[1], cut=cut, extra=second[2], added=added, crossed_answers=pen)
             if blank(htm): pages.append({"error": "Patram found no text on this page. It may be blank."})
-            else: pages.append(res); saved[page_key(im)] = {"careful": careful, "html": htm, "cut": cut, "ocr": second[0], "boxes": second[1], "extra": second[2], **({"added": added} if added else {})}
+            else: pages.append(res); saved[page_key(im)] = {"careful": careful, "html": htm, "cut": cut, "ocr": second[0], "boxes": second[1], "extra": second[2], **({"added": added} if added else {}), **({"crossed": pen} if pen else {})}
         except BadFile as e: pages.append({"error": str(e)})
         except Exception as e: print(f"page {i + 1}: {type(e).__name__}: {e}", file=sys.stderr); pages.append({"error": "This page could not be read because of a fault in the program. Try again."})
         times.append(round(time.time() - t, 1))
