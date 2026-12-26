@@ -1,0 +1,107 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798296981.356483    5705 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:06<00:12,  6.33s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:13<00:07,  7.08s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:20<00:00,  6.64s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:20<00:00,  6.68s/it]
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+alone b00 126.8 
+alone b01 19.2 
+alone b02 109.9 
+alone b03 59.3 
+alone b04 40.9 
+alone b05 113.0 
+alone b06 137.9 
+alone b07 127.7 
+alone b08 235.5 
+alone b09 124.0 
+alone b10 235.4 
+alone b11 72.1 
+alone b12 83.2 
+alone b13 145.7 
+alone b14 213.7 
+alone b15 226.4 
+alone b16 76.4 
+alone b17 60.0 
+alone b18 78.9 
+alone b19 22.1 
+alone b20 147.4 
+alone b21 117.2 
+alone b22 88.8 
+alone b23 112.1 
+alone b24 198.4 
+alone b25 78.4 
+alone b26 114.5 
+alone b27 77.6 
+alone b28 82.0 
+alone b29 105.2 
+alone b30 173.3 
+alone b31 94.7 
+alone b32 189.9 
+alone b33 97.0 
+alone b34 32.0 
+alone b35 113.0 
+alone b36 129.8 
+alone b37 227.4 
+alone b38 103.6 
+alone b39 178.9 
+alone b40 153.5 
+alone b41 78.3 
+alone b42 26.8 
+alone b43 100.6 
+alone b44 41.2 
+alone b45 76.4 
+alone b46 226.4 
+alone b47 76.9 
+alone b48 169.6 
+alone b49 120.1 
+alone b50 138.8 
+alone b51 153.2 
+alone b52 44.3 
+alone b53 96.1 
+alone b54 130.1 
+alone b55 51.7 
+alone b56 35.2 
+alone b57 46.0 
+alone b58 43.5 
+alone b59 123.3 
+alone b60 102.3 
+alone b61 106.6 
+alone b62 205.6 
+alone b63 59.3 
+alone b64 127.2 
+alone b65 77.7 
+alone b66 44.7 
+alone b67 91.1 
+alone b68 200.8 
+alone b69 30.0 
+alone b70 85.4 
+alone b71 61.4 
+alone b72 25.7 
+alone b73 124.7 
+alone b74 168.4 
+alone b75 65.5 
+alone b76 67.9 
+alone b77 108.5 
+alone b78 40.9 
+alone b79 89.6 
+alone b80 36.3 
+alone b81 112.1 
+alone b82 130.3 
+alone b83 94.0 
+alone b84 125.4 
+alone b85 84.6 
+alone b86 226.4 
+alone b87 88.3 
+alone b88 76.3 
+alone b89 185.7 
+alone b90 43.9 
+alone b91 34.2 
+alone b92 198.5 
+alone b93 31.5 
+alone b94 74.8 
+alone b95 50.4 
+alone b96 71.9 
+alone b97 124.3 
+alone b98 64.7 
+alone b99 86.5 
+BENCH DONE alone

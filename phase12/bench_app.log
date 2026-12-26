@@ -1,0 +1,107 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798296981.314907    5704 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:06<00:12,  6.31s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:13<00:07,  7.06s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:20<00:00,  6.63s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:20<00:00,  6.67s/it]
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+app b00 100.7 
+app b01 23.2 
+app b02 203.7 
+app b03 33.5 
+app b04 18.1 
+app b05 91.3 
+app b06 99.5 
+app b07 71.5 
+app b08 222.2 
+app b09 88.9 
+app b10 194.8 
+app b11 48.6 
+app b12 53.3 
+app b13 99.3 
+app b14 120.3 
+app b15 229.6 
+app b16 48.8 
+app b17 38.8 
+app b18 131.5 
+app b19 49.0 
+app b20 98.1 
+app b21 76.7 
+app b22 52.4 
+app b23 74.9 
+app b24 147.0 
+app b25 46.9 
+app b26 73.9 
+app b27 46.7 
+app b28 60.9 
+app b29 54.9 
+app b30 108.7 
+app b31 64.5 
+app b32 105.7 
+app b33 67.0 
+app b34 15.2 
+app b35 78.5 
+app b36 208.8 
+app b37 238.6 
+app b38 83.7 
+app b39 169.8 
+app b40 110.9 
+app b41 48.1 
+app b42 15.5 
+app b43 58.3 
+app b44 16.3 
+app b45 86.5 
+app b46 202.6 
+app b47 48.6 
+app b48 119.6 
+app b49 71.8 
+app b50 96.5 
+app b51 100.2 
+app b52 19.7 
+app b53 69.2 
+app b54 91.4 
+app b55 32.4 
+app b56 17.1 
+app b57 26.9 
+app b58 15.6 
+app b59 81.1 
+app b60 67.3 
+app b61 74.0 
+app b62 154.3 
+app b63 30.2 
+app b64 213.6 
+app b65 53.7 
+app b66 28.9 
+app b67 61.2 
+app b68 41.5 
+app b69 11.2 
+app b70 53.0 
+app b71 36.1 
+app b72 10.1 
+app b73 228.8 
+app b74 113.4 
+app b75 34.6 
+app b76 49.6 
+app b77 68.6 
+app b78 24.4 
+app b79 58.1 
+app b80 12.4 
+app b81 73.9 
+app b82 85.9 
+app b83 158.9 
+app b84 82.8 
+app b85 57.3 
+app b86 238.4 
+app b87 67.1 
+app b88 45.7 
+app b89 126.0 
+app b90 15.6 
+app b91 17.1 
+app b92 135.7 
+app b93 15.1 
+app b94 40.3 
+app b95 26.0 
+app b96 64.4 
+app b97 219.0 
+app b98 45.0 
+app b99 55.6 
+BENCH DONE app
