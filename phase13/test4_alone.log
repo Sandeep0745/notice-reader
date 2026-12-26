@@ -1,0 +1,58 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798314667.762679     294 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [01:08<02:16, 68.37s/it]Fetching 3 files: 100%|██████████| 3/3 [01:08<00:00, 22.79s/it]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:11<00:22, 11.36s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:32<00:17, 17.01s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:52<00:00, 18.25s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:52<00:00, 17.35s/it]
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+alone c01 161.1 
+alone c02 130.9 
+alone c03 77.6 
+alone c04 131.4 
+alone c05 185.2 
+alone c06 84.3 
+alone c07 131.4 
+alone c08 109.7 
+alone c09 127.5 
+alone c10 109.4 
+alone c11 96.2 
+alone c12 87.3 
+alone c13 62.6 
+alone c14 148.5 
+alone c15 198.5 
+alone c16 102.6 
+alone c17 103.0 
+alone c18 119.2 
+alone c19 115.2 
+alone c20 134.8 
+alone c21 132.3 
+alone c22 108.6 
+alone c23 119.3 
+alone c24 152.6 
+alone c25 138.4 
+alone c26 107.2 
+alone c27 108.3 
+alone c28 187.4 
+alone c29 80.5 
+alone c30 212.1 
+alone c31 94.8 
+alone c32 131.8 
+alone c33 138.3 
+alone c34 103.0 
+alone c35 178.4 
+alone c36 126.1 
+alone c37 173.3 
+alone c38 91.1 
+alone c39 156.4 
+alone c40 79.6 
+alone c41 115.0 
+alone c42 95.6 
+alone c43 193.2 
+alone c44 29.9 
+alone c45 204.6 
+alone c46 134.7 
+alone c47 101.5 
+alone c48 78.7 
+alone c49 128.7 
+alone c50 93.9 
+RUN13 DONE alone
