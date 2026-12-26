@@ -1,0 +1,54 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798296312.468997    3229 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:06<00:13,  6.93s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:14<00:07,  7.55s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:21<00:00,  6.93s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:21<00:00,  7.04s/it]
+90 pages
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+r01 {'title': 'FRP/INSPIRE Faculty as Research Supervisor', 's': 4.7}
+r03 {'title': 'NOTICE', 's': 3.7}
+r05 {'title': 'OFFICE ORDER', 's': 3.7}
+r07 {'title': 'CIRCULAR', 's': 3.9}
+r09 {'title': 'OFFICE ORDER', 's': 3.8}
+r11 {'title': 'B.A I SEMESTER (Supplementary Examinations) (w.e.f.2020 to 2022 Admitted Batches) FEBRUARY-2026 TIME - TABLE', 's': 6.0}
+r13 {'title': 'A.U. Examination schedule for I/I, PG Diploma in Clinical Embryology II Semester (2024-2025 Regulations) Regular Theory examination Time Table July, 2026. Time-Table Approval – Reg.', 's': 6.3}
+r15 {'title': 'M.Sc. Degree Examination 2nd Semesters, M.Sc.(Tech) Geophysics, M.Sc.(Tech) Applied Geology, M.Sc. Geology 5 Years Integrated Course and 4 Year B. Sc (Honours) + 1 Year M. Sc Food Sciences & Technology, Examinations – May, 2025, Jumbling/ Clubbing of Examination Centers – orders – issued – Regarding.', 's': 9.0}
+r17 {'title': 'Notice', 's': 3.8}
+r19 {'title': 'No title.', 's': 4.0}
+r21 {'title': 'CIRCULAR', 's': 4.0}
+r23 {'title': 'NOTIFICATION', 's': 4.0}
+r25 {'title': 'CORRIGENDUM', 's': 4.2}
+r27 {'title': 'NOTIFICATION', 's': 4.0}
+r29 {'title': 'TGEAPCET-B-2025 Admissions in B.E. (BME-BiPC-Stream) I Year\nINSTITUTIONAL SPOT ADMISSIONS', 's': 6.2}
+x01 {'title': 'Notification 61/2025', 's': 4.2}
+x04 {'title': 'HOLIDAYS - DECLARATION OF PUBLIC HOLIDAYS AND RESTRICTED HOLIDAYS FOR ALL UNIVERSITY OFFICES AND INSTITUTIONS UNDER PONDICHERRY UNIVERSITY DURING THE CALENDAR YEAR 2026 - NOTIFICATION - ISSUED.', 's': 6.9}
+x06 {'title': 'CIRCULAR', 's': 4.1}
+x08 {'title': 'Quotations are invited for Cleaning of underground sumps and overhead tanks at in CUK Campus', 's': 5.1}
+x10 {'title': 'MEGA BLOOD DONATION CAMP 5.0', 's': 4.7}
+x12 {'title': 'Notification', 's': 4.1}
+x14 {'title': 'No title.', 's': 4.3}
+x16 {'title': 'ADVISORY', 's': 4.2}
+x18 {'title': 'भर्ती परिणाम/RECRUITMENT RESULT', 's': 5.2}
+x20 {'title': 'PRESS/ MEDIA NOTE', 's': 4.4}
+x22 {'title': 'NOTIFICATION', 's': 4.3}
+x24 {'title': 'PRESS / MEDIA NOTE', 's': 4.4}
+x26 {'title': 'NOTIFICATION', 's': 4.3}
+x28 {'title': 'NOTIFICATION', 's': 4.3}
+x30 {'title': 'Notification', 's': 4.2}
+z01 {'title': 'Notice', 's': 4.3}
+z03 {'title': 'NOTIFICATION', 's': 4.3}
+z05 {'title': 'CIRCULAR\nSubject: Purchase Procedure', 's': 4.8}
+z07 {'title': 'EXAMINATION TIME TABLE (Only for CDOE Students)', 's': 5.0}
+z09 {'title': 'OFFICE ORDER', 's': 4.4}
+z11 {'title': 'SHORT QUOTATION CALL NOTICE', 's': 4.7}
+z13 {'title': 'NOTIFICATION', 's': 4.3}
+z15 {'title': 'Circular-37/2021', 's': 4.7}
+z17 {'title': 'विज्ञापन/ADVERTISEMENT', 's': 5.0}
+z19 {'title': 'NOTIFICATION', 's': 4.5}
+z21 {'title': 'Research Assistant Wanted', 's': 4.5}
+z23 {'title': 'NOTIFICATION', 's': 4.5}
+z25 {'title': 'NOTIFICATION', 's': 4.5}
+z27 {'title': 'No title.', 's': 4.5}
+z29 {'title': 'NOTIFICATION', 's': 4.5}
+z15 read by the app 411.4
+TITLE DONE
