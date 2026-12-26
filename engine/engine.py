@@ -5,8 +5,8 @@
 
 Nothing here corrects a date, time or amount. A disagreement is shown to the reader, never silently resolved.
 """
-import difflib, html, re
-import gaps, meaning
+import difflib, html, re, sys
+import gaps, glance, meaning
 from bs4 import BeautifulSoup, Comment, NavigableString
 
 # ---------------------------------------------------------------- values that matter
@@ -17,8 +17,8 @@ PATTERNS = [
     ("email address", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), lambda m: m[0].lower()),
     ("date", re.compile(r"(?<![\d/.-])(\d{1,2})\s?([./-])\s?(\d{1,2})\s?\2\s?(\d{4}|\d{2})(?!\d)"), lambda m: (int(m[1]), int(m[3]), _YR(m[4]))),
     ("date", re.compile(r"(?<![a-z])" + _M + r"\s*(\d{1,2})\s*(?:st|nd|rd|th)?\s*,?\s*(\d{4})(?!\d)", re.I), lambda m: (int(m[2]), MONTHS[m[1][:3].lower()], int(m[3]))),          # April 02, 2027
-    ("date", re.compile(r"(?<!\d)(\d{1,2})\s*(?:st|nd|rd|th)?\s*(?:of\s+)?" + _M + r"(?:,?\s*(\d{4}))?", re.I), lambda m: (int(m[1]), MONTHS[m[2][:3].lower()], _YR(m[3]))),
-    ("time", re.compile(r"(?<!\d)(\d{1,2})[:.](\d{2})\s*([ap])\.?\s?m\b\.?", re.I), lambda m: (int(m[1]), int(m[2]), m[3].lower())),
+    ("date", re.compile(r"(?<!\d)(\d{1,2})\s*(?:st|nd|rd|th)?\s*(?:of\s+|[-/]\s?)?" + _M + r"(?:,?\s*(\d{4})|\s?[-/]\s?(\d{4})(?!\d)|[-/](\d{2})(?![\d:.]))?", re.I), lambda m: (int(m[1]), MONTHS[m[2][:3].lower()], _YR(m[3] or m[4] or m[5]))),          # 30th March, 2026; 12-May-2025; 12-May-25
+    ("time", re.compile(r"(?<!\d)(?<!\d[:.])(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*([ap])\.?\s?m\b\.?", re.I), lambda m: (int(m[1]), int(m[2]), m[3].lower())),
     ("amount", re.compile(r"(?:₹|\brs\.?|\binr)\s*(\d[\d,]*)(?:\.\d+)?(?:\s*/-)?", re.I), lambda m: int(m[1].replace(",", ""))),
     ("amount", re.compile(r"(?<![\w/.-])(\d[\d,]*)\s*/-"), lambda m: int(m[1].replace(",", ""))),
     ("number", re.compile(r"(?<![\w])\d{2,}(?![\w])"), lambda m: m[0]),
@@ -85,9 +85,21 @@ def parse_table(t):
             g[:0] = [dict(x, repeat=True, guess=True) for x in up[:k]]
         else: g += [{"text": "", "th": False, "span": 1, "origin": None} for _ in range(k)]
     return grid
+def shallow(src, most=100):
+    """When Patram gets stuck it can write tags inside tags without end, which no program can walk through. Tags deeper than this are dropped; their text stays."""
+    out, stack, p = [], [], 0
+    for m in re.finditer(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)[^>]*>", src):
+        out.append(src[p:m.start()]); p = m.end(); t = m[2].lower()
+        if t in ("br", "img", "hr", "meta", "col", "input", "link", "wbr") or m[0].endswith("/>"): out.append(m[0]); continue
+        if not m[1]:
+            stack.append((t, len(stack) < most)); out.append(m[0] if stack[-1][1] else " "); continue
+        i = next((i for i in range(len(stack) - 1, -1, -1) if stack[i][0] == t), None)
+        if i is None: continue
+        out.append(m[0] if stack[i][1] else " "); del stack[i:]
+    return "".join(out) + src[p:]
 def to_blocks(src):
     src = re.sub(rf"^\s*```\w*|```\s*$|[{OPEN}{SHUT}]", "", src)
-    soup = BeautifulSoup(src, "html.parser")
+    soup = BeautifulSoup(shallow(src), "html.parser")
     for t in soup(["style", "script", "head", "title", "meta"]):
         if t.name != "head" or not t.find(["table", "p", "h1", "h2"]): t.decompose()
     out, buf = [], []
@@ -97,12 +109,17 @@ def to_blocks(src):
     def walk(n):
         for c in n.children:
             if isinstance(c, Comment): continue
-            if isinstance(c, NavigableString): buf.append(str(c)); continue
+            if isinstance(c, NavigableString):          # text without tags of its own: an empty line ends the paragraph
+                for i, x in enumerate(re.split(r"\n\s*\n", str(c))): flush() if i else None; buf.append(x)
+                continue
             if c.name == "img": continue            # logo and signature descriptions are guesses, so they are dropped and counted
             if c.name in INLINE and not c.find(["table", "div", "p", "ul", "ol"]): buf.append(inline_text(c)); continue
             flush()
             if c.name == "table":
-                g = parse_table(c)
+                g = parse_table(c); k = next((i for i, r in enumerate(g[:6]) if len({x["origin"] for x in r}) == 1 and r[0]["origin"] and KIND.match(r[0]["text"])), None)
+                if k is not None:          # the whole notice was read as one table: a row that says only "Notification" is its title, not data
+                    if g[:k]: out.append({"t": "table", "grid": g[:k]})
+                    out.append({"t": "p", "text": g[k][0]["text"]}); g = g[k + 1:]
                 if g: out.append({"t": "table", "grid": g})
             elif c.name in ("ul", "ol"):
                 items, depth = [], []
@@ -122,7 +139,9 @@ def to_blocks(src):
 ISSUER = re.compile(r"\b(BOARD OF|UNIVERSITY|COMMISSION|COUNCIL|MINISTRY|GOVERNMENT OF|INSTITUTE|DIRECTORATE|DEPARTMENT)\b", re.I)
 ADDRESS = re.compile(r"\d{3}\s?\d{3}\b.*|phone|website|e-?mail|www\.|\bph\.", re.I)
 SUBJECT = re.compile(r"^\s*(subject|sub|विषय)\s*[:.\-–]\s*", re.I)
-KIND = re.compile(r"^(circular|notice|notification|vacancy circular|press release|public notice|office memorandum|important|date ?sheet|corrigendum|addendum|सार्वजनिक सूचना|सूचना|परिपत्र)\W*$", re.I)
+KIND = re.compile(r"^(?:[\u0900-\u097f\s]+[/|:-]\s*)?(circular|notice|notification|(?:vacancy|admission|examination|exam|public|tender|important|urgent) (?:circular|notice|notification)|press release|office (?:memorandum|order)|advertisement|important|date ?sheet|time ?table|corrigendum|addendum|सार्वजनिक सूचना|सूचना|परिपत्र)"
+                  r"(?:\s*[-–:.]?\s*(?:(?:no|number)\b\W*)?[A-Z]{0,6}[-/]?\d[\w./()-]*)?\W*$", re.I)          # also with its number: "Circular-37/2021"
+LABEL = re.compile(r"^(venue|place|time|timings?|contact|ref)\b[^:]{0,20}[:.]", re.I)          # "Venue: ..." is a detail, not a title
 SALUTE = re.compile(r"^(madam|sir|dear|to\b|copy to|the principal|yours)", re.I)
 def caps(s):
     L = [c for c in s if c.isalpha() and c.isascii()]
@@ -131,6 +150,8 @@ def heading_level(b, before_body, nxt):
     s = b["text"]; n = len(s.split())
     if ADDRESS.search(s) or SALUTE.match(s) or re.match(r"^\(.*\)$", s) or re.match(r"^(date|dated)\b", s, re.I) or re.fullmatch(r"[\W\d]*(page)?[\W\d]*(of)?[\W\d]*", s, re.I): return 0
     if SUBJECT.match(s) and n <= 60: return 1
+    if LABEL.match(s) or n <= 12 and re.search(r"\bdated?\b", s, re.I) and any(k == "date" for _, _, k, _ in values(s)) and not TITLE_WORD.search(s): return 0          # "Bhubaneswar, dated the 14th May"
+    if any(k == "date" for _, _, k, _ in values(s)) and len(re.findall(r"[^\W\d_]{3,}", re.sub(_M + r"|\b(to|from|and|till|day)\b|\b\w+day\b", " ", s, flags=re.I))) == 0: return 0          # only dates
     if KIND.match(s): return 2
     if re.match(r"^\d+\.\d+(\.\d+)*\.?\s+\D", s) and n <= 14: return 3
     if re.match(r"^\d+\.\s+\D", s) and n <= 14 and caps(s): return 2
@@ -151,13 +172,16 @@ def add_headings(blocks):
     hs = [b for b in blocks if b["t"] == "h"]
     top = [b for b in hs if b["level"] == 1]; top = [b for b in top if SUBJECT.match(b["text"])] or top
     if not top:       # a title above the body, else none: continuation pages often have no title
-        top = [b for b in hs if blocks.index(b) < body and not re.match(r"^\W*\d", b["text"]) and not re.match(r"^(appendix|annexure)", b["text"], re.I)][-1:]
+        top = [b for b in hs if blocks.index(b) < body and not re.match(r"^\W*\d", b["text"]) and not re.match(r"^(appendix|annexure)", b["text"], re.I)]; top = ([b for b in top if blocks[blocks.index(b) + 1:][:1] and blocks[blocks.index(b) + 1]["t"] not in ("ul", "ol")] or top)[-1:]          # a heading right above a list names the list
     if not top:       # letterhead and title read as one heading ("... Delhi Secondary School Main Examination-2026")
         top = [b for b in blocks[:body] if b["t"] == "p" and b.get("model_h") and TITLE_WORD.search(b["text"]) and len(b["text"].split()) <= 25][:1]
         for b in top: b["t"], b["level"] = "h", 1; hs = [x for x in blocks if x["t"] == "h"]
     for b in hs: b["level"] = 1 if top and b is top[0] else max(2, b["level"])
     if top:
-        for b in hs[:next(i for i, b in enumerate(hs) if b is top[0])]: b["t"] = "p"; b.pop("level")      # nothing outranks the title
+        for b in hs[:next(i for i, b in enumerate(hs) if b is top[0])]:          # above the title: only the kind of notice ("CIRCULAR") or a second title stays a heading, not the letterhead
+            s = b["text"]; more = TITLE_WORD.search(s) or len(s.split()) > 3 and caps(re.sub(r"\(.*?\)", "", s)); letterhead = not re.match("attention", s, re.I) and (ISSUER.search(s) or re.search(r"\b(board|director|office of|o/o)\b", s, re.I)) or ADDRESS.search(s)
+            if KIND.match(s) or b.get("model_h") and more and not letterhead and len(s.split()) > 2 and not re.match(r"^\W*\d", s): b["level"] = 2
+            else: b["t"] = "p"; b.pop("level")
     seen2 = False
     for b in hs:
         if b["t"] != "h" or b["level"] == 1: continue
@@ -467,7 +491,7 @@ def first_id(cells, i): return "" if any(f'id="{i}"' in c for c in cells) else f
 def page_name(blocks, title=None):
     H = [b for b in blocks if b["t"] == "h" and b["level"] == 1]
     cap = next((b["caption"] for b in blocks if b["t"] == "table" and b["caption"]), None)
-    return title or (SUBJECT.sub("", H[0]["text"]) if H else cap or "Scanned notice page (no title on this page)"), bool(H)
+    return title or (SUBJECT.sub("", H[0]["text"]) if H else cap or "Scanned notice page (no title found)"), bool(H)
 def parts(blocks, chk, hand, images, pre="", shift=0):
     """One page as HTML parts: [(html, is the page title)], and the list of things to check."""
     ids, fl = {}, {}; spans, items, tables = find_values(blocks, pre)
@@ -491,6 +515,7 @@ def parts(blocks, chk, hand, images, pre="", shift=0):
     labels = {(f["block"], f["row"], f["col"]): (i, f) for i, f in enumerate(chk.get("labels", []), 1)}
     for i, f in labels.values(): note.append(f'<li><a href="#{pre}label-{i}">{esc(f["label"])}</a>: the label “{esc(f["text"])}” may be wrong for this row. ' + (f'The row itself says “{esc(f["says"])}”.' if f["says"] else "The second reading did not find this label, so another label may be printed here.") + "</li>")
     for x in chk.get("crossed", []): note.append(f"<li>“{esc(x)}” looks crossed out by hand on the scan, so it may no longer apply. Patram can mark a few words too many or too few here.</li>")
+    for x in chk.get("maybe_crossed", []): note.append(f"<li>Patram saw a pen line through “{esc(x)}” on the scan. If these words are crossed out, they no longer apply.</li>")
     for k, v in chk["missing"]: note.append(f"<li>{esc(show(k, v))}: the second reading found this {k} on the scan, but it is missing here.</li>")
     if chk.get("cut"): note.insert(0, "<li>This page was too long to read in one go. Text near the end may be missing.</li>")
     for l in chk.get("left_out", []): note.append(f"<li>This printed line may be missing here: “{esc(l)}”.</li>")
@@ -573,13 +598,34 @@ def check_box(chks, notes, images, hindi, values=""):
     if hindi: more.append("Hindi text was not double-checked.")
     end = '<section class="check" aria-labelledby="confirm"><h2 id="confirm">About this reading</h2>' + (f"<p>Please confirm these before you rely on them:</p>{lst}" if n else "") + "".join(f"<p>{x}</p>" for x in more) + "</section>"
     return f'<section class="check" aria-labelledby="chk"><h2 id="chk">Reading check</h2><p>{head}</p></section>', values + ("\n" if values else "") + end
+def glance_box(groups):
+    """What Patram said a date, time, fee or contact is for, where the page proves it. groups: [(page label or "", entries, id prefix, items, tables, ids of doubtful places)]"""
+    out = ""
+    for lab, G, blocks, (pre, items, tables, doubt) in groups:
+        li = []
+        for k in G or []:
+            i = next((i for i, _, w, a, e in items if w == k["where"] and a <= k["start"] < e), "")
+            t = f"{pre}table-{sum(x['t'] == 'table' for x in blocks[:k['where'][0] + 1])}" if blocks[k["where"][0]]["t"] == "table" else ""
+            to = doubt.get(i, i) or t; v = esc(plain(k["value"])); v = f'<a href="#{to}">{v}</a>' if to else v; sure = " (please confirm)" if i in doubt or k.get("doubt") else ""
+            li.append("<li>" + (f'{esc(plain(k["for"]))}: {v}{sure}' if k["for"] else esc(plain(k["before"])) + v + sure + esc(plain(k["after"]))) + "</li>")
+        if li: out += (f"<h3>{esc(lab)}</h3>" if lab else "") + f"<ul>{''.join(li)}</ul>"
+    return out and f'<section class="check" aria-labelledby="glance"><h2 id="glance">At a glance</h2>{out}<p>Picked out by Patram. The notice may say more.</p></section>\n'
+def claimed_crossed(blocks, answers, known):
+    """The words Patram names as crossed out, if they stand on our page in this order. "None" and long copies of the page do not count."""
+    out, page = [], [words(plain(t)) for _, t in pieces(blocks)]
+    for a in answers:
+        for l in re.sub(r"<[^>]*>|\bstruck through\b", " ", a).split("\n"):
+            w = words(l)
+            if re.match(r"\W*(none|no|there are no)\b", l.strip(), re.I) or not 1 <= len(w) <= 12 or not any(len(x) > 2 for x in w): continue
+            if any(p[i:i + len(w)] == w for p in page for i in range(len(p))) and not any(w == words(x) for x in out) and not any(" ".join(w) in " ".join(words(x)) for x in known): out.append(squash(l).strip(" .\"'“”*-"))
+    return out
 def shell(name, body, lang="en-IN"):
     name = plain(name); body = body.replace(OPEN, "[crossed out by hand on the scan: ").replace(SHUT, "]")
     return f'<!DOCTYPE html>\n<html lang="{lang}">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(name)}</title><style>{CSS}</style></head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n'
 has_hindi = lambda blocks: any(HINDI.search(s) for _, s in pieces(blocks))
 def render(blocks, chk, hand, images, title=None):
     name, own = page_name(blocks, title); o, note, vals = parts(blocks, chk, hand, images); box, end = check_box([chk], [("", note)], images, has_hindi(blocks), value_list([("", *vals)]))
-    body = "\n".join(o) + "\n" + end
+    box = glance_box([("", chk.get("glance"), blocks, vals)]) + box; body = "\n".join(o) + "\n" + end
     body = body.replace(TITLE_END, "\n" + box, 1) if own else f"<h1>{esc(name)}</h1>\n{box}\n{body}"
     return shell(name, body)
 def render_document(pages, title=None):
@@ -588,19 +634,19 @@ def render_document(pages, title=None):
     good = [p for p in pages if "blocks" in p]
     if len(pages) == 1 and good: return render(good[0]["blocks"], good[0]["report"], good[0]["report"]["handwriting"], good[0]["report"]["images"], title)
     name = title or next((page_name(p["blocks"])[0] for p in good if page_name(p["blocks"])[1]), None) or (page_name(good[0]["blocks"])[0] if good else "Document could not be read")
-    out, notes, vals = [], [], []
+    out, notes, vals, top = [], [], [], []
     for n, p in enumerate(pages, 1):
         lab = f"Page {n} of {len(pages)}"
         out.append(f'<section aria-labelledby="p{n}"><h2 id="p{n}">{lab}</h2>')
         if "blocks" not in p: out.append(f'<p class="check">{esc(p["error"])}</p></section>'); notes.append((lab, [f'<li><a href="#p{n}">This page could not be read.</a></li>'])); continue
         c = p["report"]; o, note, v = parts(p["blocks"], c, c["handwriting"], c["images"], f"p{n}-", 2 if page_name(p["blocks"])[1] else 1)
-        out.append("\n".join(o).replace(TITLE_END, "") + "</section>"); notes.append((lab, note)); vals.append((lab, *v))
+        out.append("\n".join(o).replace(TITLE_END, "") + "</section>"); notes.append((lab, note)); vals.append((lab, *v)); top.append((lab, c.get("glance"), p["blocks"], v))
     box, end = check_box([p["report"] for p in good], notes, sum(p["report"]["images"] for p in good), any(has_hindi(p["blocks"]) for p in good), value_list(vals)) if good else ("", "")
     nav = '<nav aria-label="Pages"><ul>' + "".join(f'<li><a href="#p{n}">Page {n}</a></li>' for n in range(1, len(pages) + 1)) + "</ul></nav>"
-    return shell(name, f"<h1>{esc(name)}</h1>\n{box}\n{nav}\n" + "\n".join(out) + "\n" + end)
+    return shell(name, f"<h1>{esc(name)}</h1>\n{glance_box(top)}{box}\n{nav}\n" + "\n".join(out) + "\n" + end)
 
-def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=(), added="", file_text=False):
-    """added: HTML of text that Patram left out at first and read when asked for it alone. It goes under its own heading at the end."""
+def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=(), added="", file_text=False, glance_answer="", crossed_answers=()):
+    """crossed_answers: what Patram says is crossed out by hand, asked for each third of the page. glance_answer: Patram's list of what each date, time, fee and contact is for. added: HTML of text that Patram left out at first and read when asked for it alone. It goes under its own heading at the end."""
     ocr = list(ocr); blocks, images = to_blocks(patram_html)
     joined = fix_spacing(blocks, ocr); list_marks(blocks, ocr)
     for b in blocks:
@@ -614,4 +660,8 @@ def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=(), adde
     chk.update(file_text=file_text, cut=cut, left_out=left_out(blocks, ocr), added=bool(added))
     mine = " ".join(x for _, x in pieces(blocks)); chk["gaps"] = gaps.find_gaps(mine, ocr + list(extra)); chk["repeats"] = gaps.find_repeats(mine, ocr + list(extra)); chk["meaning"] = meaning_check(blocks, ocr + list(extra), skip, chk)
     chk["crossed"] = [squash(x) for _, t in pieces(blocks) for x in CROSSED.findall(t) if squash(x)]
+    chk["glance"], chk["glance_dropped"] = glance.check(blocks, glance_answer, ocr + list(extra), sys.modules[__name__]) if glance_answer else ([], [])
+    chk["maybe_crossed"] = claimed_crossed(blocks, crossed_answers, chk["crossed"]); near = lambda k: any(words(x) == words(t)[i:i + len(words(x))] for t in [dict(pieces(blocks))[k["where"]]] for x in chk["maybe_crossed"] for i in range(len(words(t))))
+    bad = {(f["where"], f["start"]) for f in chk["unclear"]}; rows = {(f["block"], f["row"]) for f in chk["rows"] + chk.get("labels", [])}
+    for k in chk["glance"]: k["doubt"] = near(k) or (k["where"], k["start"]) in bad or isinstance(k["where"][1], tuple) and (k["where"][0], k["where"][1][0]) in rows
     return {"html": render(blocks, chk, hand, images, title), "blocks": blocks, "report": dict(chk, handwriting=hand, images=images, rejoined=joined)}

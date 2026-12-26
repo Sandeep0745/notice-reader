@@ -41,6 +41,17 @@ r = convert("<p>Write to callcentre@cbsehiksha.in or help desk</p>", ["Write to 
 r = convert("<table><tr><th>S. No</th><th>Section</th><th>Issue</th></tr><tr><td></td><td></td><td></td></tr></table>", ["S. No Section Issue"] * 2)["html"]; assert r.count('<th scope="col">') == 3 and "[Blank, to be filled in]" in r
 from engine import _occ
 assert [v for _, v, _ in _occ("WEDNESDAY 25‘*FEBRUARY, 2026 and 21*FEBRUARY, 2026 and 30% March, 2026")] == [(25, 2, 2026), (21, 2, 2026), (30, 3, 2026)]
+# repairs of 26 December 2026 (phase10/RESULTS.md)
+assert v("12-May-2025, 5/Dec/2026, 07-Jan-27") == [("date", (12, 5, 2025)), ("date", (5, 12, 2026)), ("date", (7, 1, 2027))]
+assert v("on 12 May 10:30 AM") == [("date", (12, 5, None)), ("time", (10, 30, "a"))] and v("25 May - 30 May 2026") == [("date", (25, 5, None)), ("date", (30, 5, 2026))]
+r = convert("<p>The last date is 12-May-2025 for all</p>", ["The last date is 17-May-2025 for all"] * 2)["report"]["unclear"]; assert [f["text"] for f in r] == ["12-May-2025"], "a misread 12-May-2025 must be marked whole"
+hd = lambda s: re.findall(r"<h([1-6])[^>]*>(.*?)</h", convert(s, [])["html"].split('<section class="check"')[0] + convert(s, [])["html"].split("</section>", 1)[1].split('<section class="check"')[0])
+LONG = "<p>All the students are hereby informed that the forms must reach this office in time, without fail.</p>"
+assert hd("<h1>SOME UNIVERSITY</h1><p>CIRCULAR</p><p>Subject: Payment of fees</p>" + LONG) == [("2", "CIRCULAR"), ("1", "Subject: Payment of fees")], "the kind of notice stays a heading above the subject, the letterhead does not"
+assert ("1", "NOTIFICATION") in [(a, b) for a, b in hd("<p>NOTIFICATION</p><p>Cuttack. Dated the 14th May 2023</p>" + LONG)] and not any("Dated" in b for _, b in hd("<p>NOTIFICATION</p><p>Cuttack. Dated the 14th May 2023</p>" + LONG))
+assert [b for _, b in hd("<h1>SPOT ADMISSIONS</h1><p>VENUE: Hall of the Main Building, New Campus</p>" + LONG)] == ["SPOT ADMISSIONS"]
+assert [b for _, b in hd("Office\n\n09 July 2018\n\nNOTIFICATION\n\nThe Vice-Chancellor has kindly agreed that the committee shall go on for three more years.")] == ["NOTIFICATION"], "text without tags keeps its paragraphs"
+r = convert("<table><tr><td>No. 12</td><td>Dated 15.12.2026</td></tr><tr><td colspan=2>ADVERTISEMENT</td></tr><tr><th>Post</th><th>Number</th></tr><tr><td>Clerk</td><td>2</td></tr></table>", []); assert [b["t"] for b in r["blocks"]] == ["table", "h", "table"], "a title inside a table is taken out of it"
 import evaluate
 P = pathlib.Path(__file__).parent; R = json.load(open(P.parent / "phase1" / "phase1_results.json", encoding="utf-8"))
 s = evaluate.run(R, R["parse"], False); assert s["right"] == 68 and s["wrong_marked"] == 1 and s["wrong_silent"] == 0 and s["heads_found"] == 16, s

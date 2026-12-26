@@ -31,7 +31,7 @@ def score_page(n, htm):
     soup = BeautifulSoup(htm, "html.parser"); hs = [(int(h.name[1]), h.get_text(" ")) for h in soup.find_all(re.compile("^h[1-6]$")) if h.get("id") != "chk"]
     want = [h for h in HEADS[n] if h]
     s["heads"] = len(want); s["heads_found"] = sum(any(norm(w) in norm(t) for _, t in hs) for w in want)
-    s["heads_extra"] = [t for l, t in hs if not any(norm(w) in norm(t) for w in want) and "no title on this page" not in t]
+    s["heads_extra"] = [t for l, t in hs if not any(norm(w) in norm(t) for w in want) and "(no title " not in t]
     txt = norm(UNCLEAR_RX.sub("", soup.get_text(" "))); s["facts"] = len(FACTS.get(n, [])); s["facts_lost"] = [f for f in FACTS.get(n, []) if norm(f) not in txt]
     lv = [l for l, _ in hs]
     s["order_ok"] = lv.count(1) == 1 and lv[0] == 1 and all(b <= a + 1 for a, b in zip(lv, lv[1:]))
