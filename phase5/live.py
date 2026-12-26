@@ -1,4 +1,4 @@
-"""python live.py [--set new|phase4|phase7|phase9|phase9b|phase12] [--limit N] [--alone]: reads the pages again on this computer's GPU with the code in app/ and engine/, then scores them.
+"""python live.py [--set new|phase4|phase7|phase9|phase9b|phase12|phase13] [--limit N] [--alone]: reads the pages again on this computer's GPU with the code in app/ and engine/, then scores them.
 phase7 is the final test of 30 notices. --alone asks Patram 1.5 for the same pages without our code, for comparison.
 Needs what the README lists under "Read a new notice". The answers may differ a little from ours on another GPU or library version."""
 import argparse, json, pathlib, statistics as st, sys, time
@@ -14,6 +14,7 @@ def show(D, key):
     if key == "new": import key_new; sys.modules["key"] = key_new
     if key in ("phase9", "phase9b"): sys.path.append(str(R / "phase9")); import importlib; sys.modules["key"] = importlib.import_module("key9" if key == "phase9" else "key10")
     if key == "phase12": sys.path.append(str(R / "phase12")); import key12; sys.modules["key"] = key12
+    if key == "phase13": sys.path.append(str(R / "phase13")); import key13; sys.modules["key"] = key13
     if key == "phase7":
         sys.path.append(str(R / "phase7/frozen")); import key7_before_run as k7; sys.modules["key"] = k7          # at the end of the path: that folder also holds the old app
         hid = [f for k in k7.K.values() for f in k["facts"] if f.startswith(("HIDDENMO", "hidden_"))]          # private contacts, replaced in the public key; a new reading holds the printed ones
@@ -26,7 +27,7 @@ def show(D, key):
     for n, d in L.items():
         for x in d["lost"] + d["bad"]: print("  missed", n, x)
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--set", default="new", choices=["new", "phase4", "phase7", "phase9", "phase9b", "phase12"]); a.add_argument("--alone", action="store_true"); a.add_argument("--limit", type=int); a = a.parse_args(); sys.path.insert(0, str(H))
+    a = argparse.ArgumentParser(); a.add_argument("--set", default="new", choices=["new", "phase4", "phase7", "phase9", "phase9b", "phase12", "phase13"]); a.add_argument("--alone", action="store_true"); a.add_argument("--limit", type=int); a = a.parse_args(); sys.path.insert(0, str(H))
     F = [f for f in sorted((H / "pages" if a.set == "new" else R / "phase9/pages2" if a.set == "phase9b" else R / a.set / "pages").glob("*.jpg")) if f.stem != "x03"][:a.limit]          # x03 is a page from practice, left out of the final test
     if not F: sys.exit("No page pictures. Run: python fetch_pages.py " + ("phase5" if a.set == "new" else a.set))
     import reader
