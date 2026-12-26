@@ -2,7 +2,7 @@
 
 The main results are in the [README](README.md). This page keeps the older and smaller ones. Each comes from the folder named beside it.
 
-- **The two latest tests (60 notices, none from CBSE):** the table at the top of the README. Each test alone, fully usable: 17 against 3, then 20 against 6 for Patram alone.
+- **The two tests of Phase 9 (60 notices, none from CBSE)**, fully usable: 17 against 3, then 20 against 6 for Patram alone.
 - **The same measure on our earlier tests:** 17 against 3 of 30 (Phase 7) and 31 against 17 of 40 (Phase 4). We chose the measure after seeing those two, which is why the latest tests were needed.
 - **Phase 7 test (30 notices from 15 issuers), with the version of 25 December:**
 
@@ -39,7 +39,7 @@ The main results are in the [README](README.md). This page keeps the older and s
   An earlier version of this table gave Patram alone 292 facts. That run was held back by a shortcut of ours, which the app no longer uses ([correction](phase7/RESULTS.md)).
 - **How soon does a listener hear the answer, on the Phase 7 pages?** The same calculation. For the 24 questions about a date, time or fee, by the shortest way through each page, the median is 33 s with our page, 49 s with Patram alone, 47 s with PaddleOCR text and 31 s with PP-StructureV3, which however lacks 14 of all 75 answers (ours lacks one). For contacts and places there is little or no gain over Patram alone, and hearing our whole page takes longer (172 s against 113 s). The layout was improved because of this measurement, so these pages were not new to it ([details](phase8/RESULTS.md)).
 - **Smaller tests of earlier versions:** 12 fresh CBSE notices, 73 of 73 facts and 19 of 19 rows, a small and easy set. Five new documents from other bodies, 41 of 46 facts.
-- **Public benchmark, 100 PubTabNet tables, also with an earlier version:** TEDS 0.942, against 0.944 for Patram alone and 0.867 for PP-StructureV3. "Patram alone" here still used our old shortcut; without it, it may do better.
+- **Public benchmark, 100 PubTabNet tables, also with an earlier version:** TEDS 0.942, against 0.944 for Patram alone and 0.867 for PP-StructureV3. "Patram alone" here still used our old shortcut, which helped it: asked plainly, it gets 0.912 ([correction](phase13/RESULTS.md)).
 - **Speed and memory** (Phase 7 test, one Tesla T4 for each copy of the app, 4-bit): mean 92.8 s a page, median 84.5 s, about 0.65 pages a minute. In the latest tests the mean was 101 s and the median 86 s, with one more question to Patram that has since been dropped. Patram used up to 8.6 GB and PaddleOCR up to 5.6 GB.
 - **What quantisation does** (Patram alone on the 40 notices of Phase 4, with our old shortcut):
 

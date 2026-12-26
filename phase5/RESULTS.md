@@ -49,9 +49,10 @@ The first 12 usable pages, in a fixed random order (seed 5050), from 443 links n
 | | TEDS, strict | TEDS, merged cells repeated (95% range) | Structure only | Seconds a table |
 |---|---|---|---|---|
 | **Our system** | 0.910 | 0.942 (0.922-0.960) | 0.982 | 84.7 |
-| Patram alone | **0.925** | **0.944** (0.923-0.961) | 0.983 | |
+| Patram alone, its answer started by us (see the correction) | **0.925** | **0.944** (0.923-0.961) | 0.983 | |
 | PP-StructureV3 | 0.859 | 0.867 (0.836-0.897) | 0.981 | 1.2 |
 
+- **Correction, 27 December 2026:** the opening words of these "Patram alone" answers were written by our app. Asked plainly, Patram gets 0.912 (strict 0.893); see [phase13/RESULTS.md](../phase13/RESULTS.md).
 - **Our code does not improve these tables.** It is level with Patram alone, and 0.015 lower on the strict score (95% range 0.004-0.027), because of the repeated cells.
 - Both are ahead of PP-StructureV3: ours by 0.075 (95% range 0.044-0.110), better on 83 tables and worse on 15. The gain is in the text of the cells; the structure scores are the same.
 - Patram may have seen PubTabNet in training. We do not know, and it would favour Patram.

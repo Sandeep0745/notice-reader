@@ -23,6 +23,9 @@
 ## Asking Patram for the title: failed its rule
 On 89 pages seen before (`phase10/title.py`, rule fixed first in `phase10/RULES_TITLE.md`): 70 of 79 titles right (89%, 95% needed), 7 false titles on 10 pages without one (at most 1 allowed), and 1 title that our rules had missed (2 needed). The question stays out of the app.
 
+## PubTabNet
+This run also read 100 public tables again with that day's app and with Patram asked plainly. The results are in [phase13/RESULTS.md](../phase13/RESULTS.md).
+
 ## Limits
 - **No person has checked the answer key.** It was written by an AI assistant from the scans. The same assistant compared the tables of 9 notices with the scans a second time and changed nothing.
 - 30 notices are few: only a large lead could have shown up as more than chance.
