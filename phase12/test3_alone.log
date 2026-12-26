@@ -1,0 +1,38 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798292295.593842     293 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [01:04<02:09, 65.00s/it]Fetching 3 files: 100%|██████████| 3/3 [01:04<00:00, 21.67s/it]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:12<00:24, 12.09s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:29<00:15, 15.15s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:50<00:00, 17.76s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:50<00:00, 16.75s/it]
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+alone q01 141.2 
+alone q02 107.9 
+alone q03 107.1 
+alone q04 133.6 
+alone q05 115.8 
+alone q06 122.9 
+alone q07 111.6 
+alone q08 175.3 
+alone q09 78.2 
+alone q10 136.3 
+alone q11 146.4 
+alone q12 109.5 
+alone q13 87.7 
+alone q14 145.1 
+alone q15 127.6 
+alone q16 128.2 
+alone q17 133.8 
+alone q18 112.9 
+alone q19 185.1 
+alone q20 84.7 
+alone q21 235.9 
+alone q22 121.6 
+alone q23 99.6 
+alone q24 110.2 
+alone q25 108.7 
+alone q26 197.8 
+alone q27 184.6 
+alone q28 98.8 
+alone q29 83.6 
+alone q30 115.5 
+RUN9 DONE alone
