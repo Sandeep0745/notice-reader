@@ -4,10 +4,10 @@ import hashlib, json, pathlib, ssl, sys, time, urllib.request
 from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
 R = pathlib.Path(__file__).resolve().parent; sys.path[:0] = [str(R / "app")]
-SETS = {"phase1": "phase1/notices", "phase2": "engine/unseen", "phase4": "phase4/pages", "phase5": "phase5/pages", "phase7": "phase7/pages", "phase8": "phase8/pages"}
+SETS = {"phase1": "phase1/notices", "phase2": "engine/unseen", "phase4": "phase4/pages", "phase5": "phase5/pages", "phase7": "phase7/pages", "phase8": "phase8/pages", "phase9": "phase9/pages", "phase9b": "phase9/pages2", "phase12": "phase12/pages"}
 SAMPLES = {"date_sheet": "Revised_Class_X_Date_Sheet_31122025.pdf", "diabetes_circular": "Facilities_Type_1_Diabetic_2024_07022024.pdf", "payment_circular": "Release_remaining_payment_2022_27032023.pdf"}
-# wcd.gov.in sends an incomplete certificate, which Python refuses. For these two files we accept it, but only if the content is exactly the file we tested.
-SHA = {"https://wcd.gov.in/images/uploaded/1798005072_uAHpnk6iX0.pdf": "d01c5d28d9b3e38847c35f4f87bd979566f74014aee95b626292fcbb53d94b2f", "https://wcd.gov.in/images/uploaded/1796814755_EuuCK8YkHZ.pdf": "b8efa07679caf9b6814dc6b70735538f3148a3f32e9b5ba3b77ea81cf5b2995e"}
+# wcd.gov.in, chseodisha.nic.in and jadavpuruniversity.in send certificates that Python refuses. For these files we accept them, but only if the content is exactly the file we tested.
+SHA = {"https://jadavpuruniversity.in/storage/2023/12/Examination_Time_Table.pdf": "cc653989bd7a55ec73393062ca788c53b9ce84bf17114d2628fc76126c8ffca2", "https://wcd.gov.in/images/uploaded/1798005072_uAHpnk6iX0.pdf": "d01c5d28d9b3e38847c35f4f87bd979566f74014aee95b626292fcbb53d94b2f", "https://wcd.gov.in/images/uploaded/1796814755_EuuCK8YkHZ.pdf": "b8efa07679caf9b6814dc6b70735538f3148a3f32e9b5ba3b77ea81cf5b2995e", "https://chseodisha.nic.in/wp-content/uploads/2026/12/Short-Quotation-Call-Notice-for-Supply-of-different-types-of-Polythene-Bag-with-Sealing-Tape.pdf": "5d95795c1a4187b4476caac342932cfade54ce14e493b9b5575fd6ff877efcfb", "https://chseodisha.nic.in/wp-content/uploads/2025/05/Equivalent-Board.pdf": "d8a4b29f5be40393266a6b8621f7c68f3e41c708b3d5d2005074292cc7ce9ff4"}
 def get(u):
     """Three tries, because some sites now and then send a web page or half a file instead of the document."""
     for k in range(3):
@@ -41,7 +41,7 @@ def sample(a):
     except Exception as e: return f"sample {n}: {type(e).__name__} {e}"
 if __name__ == "__main__":
     from threading import Lock
-    LOCK = Lock(); want = sys.argv[1:] or [*(k for k in SETS if k not in ("phase7", "phase8")), "samples"]; J = []          # the tests do not need the final test's pages
+    LOCK = Lock(); want = sys.argv[1:] or [*(k for k in SETS if k not in ("phase7", "phase8", "phase9", "phase9b", "phase12")), "samples"]; J = []          # the tests do not need the final test's pages
     for k in want:
         if k in SETS: J += [(SETS[k], n, s) for n, s in json.loads((R / SETS[k] / "sources.json").read_text(encoding="utf-8")).items()]
         elif k != "samples": sys.exit(f"Unknown set {k}. Choose from {', '.join([*SETS, 'samples'])}.")
