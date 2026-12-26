@@ -1,0 +1,4 @@
+locked 2026-12-27 00:06:11, before any test page was opened
+key and scorer locked 2026-12-27 00:24:34, before any output was downloaded or opened
+27 Dec 01:16: Kaggle closed the first GPU session after about an hour (no activity in the browser). Its unfinished output was lost and never seen. The same locked run was started again at 01:18.
+output opened and scored 2026-12-27 03:10:14
