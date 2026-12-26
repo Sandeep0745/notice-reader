@@ -1,46 +1,46 @@
 {
- "note": "The latest test: 30 new notices from the websites of 17 school boards and universities. Rules, code, answers and scoring were locked before any result was opened. Fully usable means: every fact and table row we check is right, and the title is a heading that a screen-reader user can jump to. The gain is headings, and one simple rule on Patram's own output reaches the same. The reading itself is Patram's own. No person has checked the answer key, and no blind person has tested the app yet.",
+ "note": "The latest test: 50 new notices from 37 websites of Indian universities, school boards and education bodies. Rules, code, answers and scoring were locked before any result was opened. Fully usable means: every fact and table row we check is right, and the title is a heading that a screen-reader user can jump to. The gain is headings, and one simple rule on Patram's own output reaches the same. The reading itself is Patram's own. No person has checked the answer key, and no blind person has tested the app yet.",
  "head": [
   "Tool",
-  "Fully usable notices, of 30",
-  "Facts right, of 328",
-  "Table rows right, of 72",
-  "Titles marked as headings, of 25"
+  "Fully usable notices, of 50",
+  "Facts right, of 542",
+  "Table rows right, of 174",
+  "Titles marked as headings, of 45"
  ],
  "rows": [
   [
    "Notice Reader",
-   "21",
-   "322",
-   "71",
-   "19"
+   "36",
+   "524",
+   "172",
+   "41"
   ],
   [
    "Patram 1.5 alone, plus one simple heading rule",
-   "21",
-   "321",
-   "71",
-   "18"
+   "36",
+   "537",
+   "172",
+   "36"
   ],
   [
    "Patram 1.5 alone",
-   "5",
-   "321",
-   "71",
-   "0"
+   "8",
+   "537",
+   "172",
+   "4"
   ],
   [
    "PaddleOCR, plain text",
-   "3",
-   "310",
-   "56",
+   "1",
+   "522",
+   "83",
    "0"
   ],
   [
    "Tesseract, plain OCR",
-   "2",
-   "279",
-   "17",
+   "0",
+   "482",
+   "65",
    "0"
   ]
  ]
