@@ -1,47 +1,47 @@
 {
- "note": "Our final test: 30 new notices from 15 issuers, none from CBSE. The code and the answers were locked before any tool read the pages. The reading is Patram's own, and our code does not make it more accurate. In this test we kept fewer table rows than Patram alone, because of two faults of ours, which have since been repaired. What we add is headings, warnings on doubtful values and less waiting. By our calculation, not a test with people, a listener reaches a date, time or fee after 33 seconds with our page, against 49 with Patram alone (the middle value of 24 questions, on pages we had seen). No blind person has tested it yet.",
+ "note": "The latest test: 30 new notices from the websites of 17 school boards and universities. Rules, code, answers and scoring were locked before any result was opened. Fully usable means: every fact and table row we check is right, and the title is a heading that a screen-reader user can jump to. The gain is headings, and one simple rule on Patram's own output reaches the same. The reading itself is Patram's own. No person has checked the answer key, and no blind person has tested the app yet.",
  "head": [
   "Tool",
-  "Facts right, of 382",
-  "Table rows right, of 38",
-  "Titles marked as headings, of 30",
-  "Seconds a page"
+  "Fully usable notices, of 30",
+  "Facts right, of 328",
+  "Table rows right, of 72",
+  "Titles marked as headings, of 25"
  ],
  "rows": [
   [
    "Notice Reader",
-   "357",
-   "26",
-   "23",
-   "92.8"
+   "21",
+   "322",
+   "71",
+   "19"
+  ],
+  [
+   "Patram 1.5 alone, plus one simple heading rule",
+   "21",
+   "321",
+   "71",
+   "18"
   ],
   [
    "Patram 1.5 alone",
-   "361",
-   "35",
    "5",
-   "123.8"
+   "321",
+   "71",
+   "0"
   ],
   [
    "PaddleOCR, plain text",
-   "352",
-   "21",
-   "0",
-   "1.5"
+   "3",
+   "310",
+   "56",
+   "0"
   ],
   [
    "Tesseract, plain OCR",
-   "332",
-   "23",
-   "0",
-   "2.0"
-  ],
-  [
-   "PP-StructureV3",
-   "253",
-   "26",
-   "21",
-   "2.7"
+   "2",
+   "279",
+   "17",
+   "0"
   ]
  ]
 }
