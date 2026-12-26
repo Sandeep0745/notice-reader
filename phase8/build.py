@@ -49,7 +49,7 @@ display(HTML(f'<iframe title="The notice as an accessible page" style="width:100
 C4 = """# 4. Ask Patram a question about a page (1 is the first)
 QUESTION, PAGE = "What is the last date?", 1
 a = reader.answer(pages[PAGE - 1], QUESTION, model); print(a["text"]); print("Please confirm: " + ", ".join(a["unclear"]) if a["unclear"] else "Dates and numbers in this answer were found on the page by a second reading." if a["checked"] else "This answer was not double-checked.")"""
-C5 = """# 5. Optional: make the final test again, 30 notices, about 50 minutes. Set to True and run this cell.
+C5 = """# 5. Optional: make the test of Phase 7 again, 30 notices, about 50 minutes. Set to True and run this cell.
 # It needs a GPU of its own: with two (Kaggle, T4 x2) it takes the second one. With one GPU, restart the session, then run only cell 1 and this cell.
 # It downloads the notices from the sites that published them. Some of these sites do not answer cloud machines; the test then runs on the pages that arrived and says how many.
 FINAL_TEST = False
